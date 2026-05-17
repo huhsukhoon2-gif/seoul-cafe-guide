@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>서울 커피 & 브런치 맛집</title>
+  <style>
+    :root {
+      --coffee-dark:   #2C1A0E;
+      --coffee-medium: #5C3317;
+      --coffee-latte:  #A67C52;
+      --coffee-cream:  #F5E6D3;
+      --coffee-foam:   #FDF6EC;
+      --accent:        #C8860A;
+      --card-bg:       rgba(255,255,255,0.93);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: var(--coffee-dark);
+      color: var(--coffee-dark);
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #1a0a03 0%, #3d1f09 40%, #6b3a1f 70%, #a0622a 100%);
+      padding: 60px 24px 80px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(200,134,10,.18) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(92,51,23,.35) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-icon { font-size: 56px; margin-bottom: 16px; }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      color: var(--coffee-cream);
+      letter-spacing: -1px;
+      line-height: 1.2;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      margin-top: 14px;
+      font-size: 15px;
+      color: rgba(245,230,211,.75);
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+    }
+    .search-wrap input {
+      width: min(480px, 90vw);
+      padding: 14px 20px;
+      border: none;
+      border-radius: 50px 0 0 50px;
+      font-size: 15px;
+      background: var(--coffee-foam);
+      outline: none;
+    }
+    .search-wrap button {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 0 50px 50px 0;
+      background: var(--accent);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* ── AREA FILTERS ── */
+    .filters {
+      background: var(--coffee-medium);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,.4);
+    }
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: 50px;
+      border: 2px solid rgba(245,230,211,.3);
+      background: transparent;
+      color: var(--coffee-cream);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ── STATS BAR ── */
+    .stats {
+      background: var(--coffee-cream);
+      padding: 12px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--coffee-medium);
+      font-weight: 500;
+    }
+    .stats span { font-weight: 700; color: var(--accent); }
+
+    /* ── GRID ── */
+    .grid-section { padding: 32px 24px 60px; max-width: 1280px; margin: 0 auto; }
+    .area-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--coffee-cream);
+      margin: 36px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .area-title::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: rgba(245,230,211,.15);
+      border-radius: 2px;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,.25);
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 48px rgba(0,0,0,.38);
+    }
+    .card-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-badge {
+      position: absolute;
+      top: 14px; left: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+    .card-fav {
+      position: absolute;
+      top: 12px; right: 14px;
+      font-size: 22px;
+      cursor: pointer;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,.4));
+    }
+    .card-body { padding: 18px; }
+    .card-area {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--coffee-latte);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 4px;
+    }
+    .card-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--coffee-dark);
+      margin-bottom: 8px;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 50px;
+      background: var(--coffee-cream);
+      color: var(--coffee-medium);
+      font-weight: 600;
+    }
+    .card-reason {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #555;
+      border-top: 1px solid #f0e8de;
+      padding-top: 10px;
+      margin-top: 6px;
+    }
+    .card-reason strong { color: var(--coffee-medium); }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #888;
+    }
+    .card-rating { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 560px;
+      width: 100%;
+      overflow: hidden;
+      animation: popIn .3s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(.9); opacity: 0; }
+      to   { transform: scale(1);  opacity: 1; }
+    }
+    .modal-img { width: 100%; height: 260px; object-fit: cover; }
+    .modal-body { padding: 24px; }
+    .modal-area { font-size: 12px; font-weight: 700; color: var(--coffee-latte); margin-bottom: 4px; }
+    .modal-name { font-size: 24px; font-weight: 800; color: var(--coffee-dark); margin-bottom: 12px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .modal-reason {
+      font-size: 14px; line-height: 1.75; color: #444;
+      background: var(--coffee-foam);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-info { font-size: 13px; color: #666; line-height: 1.7; }
+    .modal-info span { font-weight: 700; color: var(--coffee-dark); }
+    .modal-close {
+      display: block; width: 100%;
+      padding: 14px;
+      border: none;
+      background: var(--coffee-dark);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 18px;
+      border-radius: 12px;
+      transition: background .2s;
+    }
+    .modal-close:hover { background: var(--coffee-medium); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--coffee-dark);
+      color: rgba(245,230,211,.5);
+      text-align: center;
+      padding: 28px 24px;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    /* hide when filtered */
+    .area-section.hidden { display: none; }
+    .card.hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-icon">☕</div>
+  <h1>서울 <span>커피 & 브런치</span> 맛집</h1>
+  <p>이태원·성수·강남 등 서울 10개 핫플 지역의 엄선된 카페 & 브런치 스팟</p>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="카페 이름, 지역, 메뉴로 검색..." oninput="doSearch()" />
+    <button>🔍</button>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button class="filter-btn active" onclick="filterArea('all', this)">🗺 전체</button>
+  <button class="filter-btn" onclick="filterArea('성수동', this)">🏭 성수동</button>
+  <button class="filter-btn" onclick="filterArea('이태원', this)">🌍 이태원</button>
+  <button class="filter-btn" onclick="filterArea('강남', this)">💼 강남</button>
+  <button class="filter-btn" onclick="filterArea('홍대·합정', this)">🎨 홍대·합정</button>
+  <button class="filter-btn" onclick="filterArea('한남동', this)">🌿 한남동</button>
+  <button class="filter-btn" onclick="filterArea('을지로', this)">🏙 을지로</button>
+  <button class="filter-btn" onclick="filterArea('인사동·종로', this)">🏯 인사동·종로</button>
+  <button class="filter-btn" onclick="filterArea('압구정·신사', this)">👗 압구정·신사</button>
+  <button class="filter-btn" onclick="filterArea('망원·연남', this)">🛖 망원·연남</button>
+  <button class="filter-btn" onclick="filterArea('연희동', this)">🌳 연희동</button>
+</div>
+
+<div class="stats">총 <span id="countEl">25</span>개 카페 추천 중</div>
+
+<!-- MAIN GRID -->
+<div class="grid-section" id="mainGrid"></div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <img id="modalImg" class="modal-img" src="" alt="" />
+    <div class="modal-body">
+      <div class="modal-area" id="modalArea"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-reason" id="modalReason"></div>
+      <div class="modal-info" id="modalInfo"></div>
+      <button class="modal-close" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  ☕ Seoul Coffee & Brunch Guide &nbsp;|&nbsp; 서울 10개 지역 엄선 카페 추천<br>
+  이태원 · 성수 · 강남 · 홍대·합정 · 한남동 · 을지로 · 인사동·종로 · 압구정·신사 · 망원·연남 · 연희동
+</footer>
+
+<script>
+const CAFES = [
+  /* ─── 성수동 ─────────────────────────── */
+  {
+    area: '성수동',
+    name: '카페 어니언 성수',
+    tags: ['브런치', '베이커리', '인더스트리얼'],
+    rating: '4.9',
+    price: '₩₩',
+    hours: '09:00–22:00',
+    address: '서울 성동구 아차산로9길 8',
+    img: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 1940년대 창고를 개조한 인더스트리얼 감성의 플래그십 카페. 겹겹이 쌓인 소금빵과 에끌레어는 오픈 전부터 줄이 생길 정도로 인기. 성수 감성의 정수를 경험할 수 있는 필수 코스.',
+    badge: '성수 대표'
+  },
+  {
+    area: '성수동',
+    name: '블루보틀 성수',
+    tags: ['스페셜티', '드립커피', '미니멀'],
+    rating: '4.8',
+    price: '₩₩₩',
+    hours: '08:00–20:00',
+    address: '서울 성동구 왕십리로2길 20',
+    img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 미국 스페셜티 커피 아이콘 블루보틀의 한국 1호점. 단일 원산지 원두를 핸드드립으로 추출해 커피 고유의 풍미를 극대화. 미니멀한 공간과 정갈한 서비스가 어우러져 커피 한 잔의 가치를 재정의한다.',
+    badge: '스페셜티'
+  },
+  {
+    area: '성수동',
+    name: '대림창고',
+    tags: ['갤러리카페', '브런치', '복합문화'],
+    rating: '4.7',
+    price: '₩₩',
+    hours: '10:00–22:00',
+    address: '서울 성동구 성수이로 78',
+    img: 'https://images.unsplash.com/photo-1453614512568-c4024d13c247?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 1970년대 물류창고를 리노베이션한 복합문화공간. 전시·팝업·카페가 한 곳에. 높은 천장과 빈티지 소품이 어우러져 사진 명소로도 유명하며, 스콘과 라떼 조합이 특히 훌륭하다.',
+    badge: '문화복합'
+  },
+
+  /* ─── 이태원 ─────────────────────────── */
+  {
+    area: '이태원',
+    name: '앤트러사이트 이태원',
+    tags: ['로스터리', '스페셜티', '힙스터'],
+    rating: '4.8',
+    price: '₩₩',
+    hours: '09:00–23:00',
+    address: '서울 용산구 신흥로20길 12',
+    img: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 철공소를 개조한 서울 스페셜티 커피 씬의 개척자. 자체 로스팅한 원두로 추출한 에스프레소는 깊고 복합적인 풍미가 압권. 어둑한 조명과 노출 콘크리트가 어우러진 공간 자체가 예술이다.',
+    badge: '스페셜티'
+  },
+  {
+    area: '이태원',
+    name: '나인원 커피',
+    tags: ['뷰맛집', '브런치', '루프탑'],
+    rating: '4.6',
+    price: '₩₩₩',
+    hours: '10:00–22:00',
+    address: '서울 용산구 이태원로 244',
+    img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 이태원 경리단길 언덕에 자리한 루프탑 카페. 남산과 도심 파노라마 뷰가 압도적이며 브런치 플레이트와 콜드브루 조합이 인기. 주말 오전 일찍 방문해야 테라스 자리를 잡을 수 있다.',
+    badge: '뷰 맛집'
+  },
+
+  /* ─── 강남 ─────────────────────────── */
+  {
+    area: '강남',
+    name: '테라로사 강남점',
+    tags: ['로스터리', '베이커리', '넓은공간'],
+    rating: '4.8',
+    price: '₩₩',
+    hours: '08:00–22:00',
+    address: '서울 강남구 도산대로 318',
+    img: 'https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 강원도 강릉 발 프리미엄 로스터리의 강남 플래그십. 고소하고 밸런스 좋은 블렌드와 직접 굽는 사워도우 토스트의 조합이 환상적. 넓은 공간과 빠른 회전으로 웨이팅이 길지 않아 실용적이다.',
+    badge: '강남 필수'
+  },
+  {
+    area: '강남',
+    name: '노티드 도넛 강남',
+    tags: ['도넛', '브런치', '인스타감성'],
+    rating: '4.7',
+    price: '₩₩',
+    hours: '09:00–21:00',
+    address: '서울 강남구 도산대로15길 7',
+    img: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 크림이 넘치는 시그니처 도넛 하나로 MZ세대를 사로잡은 디저트 카페의 강자. 계절마다 바뀌는 한정 메뉴와 귀여운 캐릭터 패키지가 SNS에서 폭발적인 반응. 아메리카노와 함께 즐기는 브런치로 완벽.',
+    badge: 'SNS 핫플'
+  },
+  {
+    area: '강남',
+    name: '폴 바셋 청담',
+    tags: ['스페셜티', '디저트', '프리미엄'],
+    rating: '4.6',
+    price: '₩₩₩',
+    hours: '08:30–22:00',
+    address: '서울 강남구 청담동 98-3',
+    img: 'https://images.unsplash.com/photo-1521302080334-4bebac2763a6?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 월드 바리스타 챔피언십 우승자 폴 바셋의 이름을 건 스페셜티 카페. 섬세하게 조율된 라떼 아트와 마카롱이 시그니처. 청담 특유의 세련된 분위기 속에서 질 높은 커피 경험을 할 수 있다.',
+    badge: '챔피언 원두'
+  },
+
+  /* ─── 홍대·합정 ─────────────────────── */
+  {
+    area: '홍대·합정',
+    name: '앤트러사이트 합정',
+    tags: ['로스터리', '공장감성', '스페셜티'],
+    rating: '4.8',
+    price: '₩₩',
+    hours: '09:00–23:00',
+    address: '서울 마포구 토정로 5',
+    img: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 1970년대 신발공장을 개조한 합정 본점. 2층 높이의 천장과 거대한 빈티지 기계가 압도적인 비주얼을 자랑한다. 오리진별로 엄선한 싱글오리진 커피가 매달 바뀌어 단골들의 발길이 끊이지 않는다.',
+    badge: '공장감성'
+  },
+  {
+    area: '홍대·합정',
+    name: '프리츠 커피 컴퍼니',
+    tags: ['로스터리', '베이커리', '도넛'],
+    rating: '4.9',
+    price: '₩₩',
+    hours: '08:00–21:00',
+    address: '서울 마포구 독막로 79',
+    img: 'https://images.unsplash.com/photo-1525610553991-2bede1a236e2?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 서울 스페셜티 커피 씬의 레전드. 직접 로스팅한 원두와 매일 구워내는 올드패션 도넛의 조합은 서울 최고라는 평가가 줄을 잇는다. 이른 아침부터 줄이 생기므로 오픈 시간에 맞춰 방문 추천.',
+    badge: '서울 레전드'
+  },
+
+  /* ─── 한남동 ─────────────────────────── */
+  {
+    area: '한남동',
+    name: '트레버 커피',
+    tags: ['브런치', '모던', '뷰티풀'],
+    rating: '4.7',
+    price: '₩₩₩',
+    hours: '09:00–22:00',
+    address: '서울 용산구 한남대로20길 32',
+    img: 'https://images.unsplash.com/photo-1539614474468-f423a2d2270c?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 한남동 감성을 대표하는 브런치 카페. 계절 채소를 활용한 에그베네딕트와 수제 레모네이드가 시그니처. 자연광이 가득 들어오는 인테리어와 식물로 꾸민 테라스가 여유로운 브런치 타임을 완성한다.',
+    badge: '브런치 맛집'
+  },
+  {
+    area: '한남동',
+    name: '카페 제뇨',
+    tags: ['이탈리안', '에스프레소', '디저트'],
+    rating: '4.6',
+    price: '₩₩',
+    hours: '10:00–21:00',
+    address: '서울 용산구 이태원로49길 21',
+    img: 'https://images.unsplash.com/photo-1534040385115-33dcb3acba5b?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 이탈리아 에스프레소 문화를 서울에 옮겨온 정통 바 스타일 카페. 짧고 진하게 추출한 리스트레또와 코르네또(이탈리안 크루아상)의 페어링이 로마의 아침을 연상케 한다. 한남동 산책 코스의 완벽한 마침표.',
+    badge: '이탈리안 정통'
+  },
+
+  /* ─── 을지로 ─────────────────────────── */
+  {
+    area: '을지로',
+    name: '커피 한약방',
+    tags: ['힙지로', '빈티지', '특색있는'],
+    rating: '4.7',
+    price: '₩',
+    hours: '11:00–22:00',
+    address: '서울 중구 을지로 157',
+    img: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 실제 한약방을 개조해 한약재 서랍장과 커피머신이 공존하는 독창적인 공간. 쌍화차 베이스 라떼와 같은 퓨전 시그니처 음료가 힙지로 문화를 상징한다. 좁은 골목길의 숨은 보석을 찾는 기쁨이 있다.',
+    badge: '힙지로 아이콘'
+  },
+  {
+    area: '을지로',
+    name: '을지다락',
+    tags: ['힙지로', '공간예술', '아날로그'],
+    rating: '4.6',
+    price: '₩₩',
+    hours: '12:00–22:00',
+    address: '서울 중구 을지로13길 12',
+    img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 을지로 인쇄골목의 낡은 건물 2층에 자리한 아날로그 감성의 카페. 레코드판이 돌아가고 필름카메라 소품이 가득한 공간은 시간 여행을 하는 듯한 기분을 선사. 수제 티라미수와 드립커피가 인기 메뉴.',
+    badge: '아날로그 감성'
+  },
+
+  /* ─── 인사동·종로 ─────────────────────── */
+  {
+    area: '인사동·종로',
+    name: '카페 보라 인사동',
+    tags: ['보라색', '전통', '인스타감성'],
+    rating: '4.7',
+    price: '₩₩',
+    hours: '10:00–21:00',
+    address: '서울 종로구 인사동길 44-1',
+    img: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 블랙세서미(흑임자)를 활용한 보라빛 음료와 디저트로 전 세계 관광객의 마음을 사로잡은 한국 대표 카페. 인사동 한옥 골목의 분위기와 어우러져 한국적 미감을 극적으로 표현. 줄서기는 필수.',
+    badge: '한국의 색'
+  },
+  {
+    area: '인사동·종로',
+    name: '나무사이로',
+    tags: ['한옥', '전통차', '고즈넉'],
+    rating: '4.8',
+    price: '₩₩',
+    hours: '10:00–20:30',
+    address: '서울 종로구 북촌로5나길 2',
+    img: 'https://images.unsplash.com/photo-1517231925375-bf2cb42917a5?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 북촌 한옥마을 골목 깊숙이 자리한 비밀 같은 카페. 100년이 넘은 한옥을 그대로 살려 마루에 앉아 정원을 바라보며 마시는 우롱차와 쑥라떼는 서울에서 가장 여유로운 경험 중 하나다.',
+    badge: '한옥 카페'
+  },
+
+  /* ─── 압구정·신사 ─────────────────────── */
+  {
+    area: '압구정·신사',
+    name: '어니언 압구정',
+    tags: ['베이커리', '모던', '갤러리'],
+    rating: '4.8',
+    price: '₩₩',
+    hours: '08:00–22:00',
+    address: '서울 강남구 압구정로46길 50',
+    img: 'https://images.unsplash.com/photo-1560264280-88b68371db39?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 압구정 고급 주택가 안 낡은 빌라를 개조한 독특한 공간. 건물 자체가 예술 작품처럼 느껴지며 소금빵, 마들렌 등 갓 구운 베이커리가 일품. 커피와 빵 냄새가 골목을 가득 채우는 아침 시간이 특히 매력적이다.',
+    badge: '압구정 명소'
+  },
+  {
+    area: '압구정·신사',
+    name: '키트 커피',
+    tags: ['스페셜티', '싱글오리진', '조용한'],
+    rating: '4.7',
+    price: '₩₩',
+    hours: '10:00–21:00',
+    address: '서울 강남구 논현로153길 10',
+    img: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 소규모 자체 로스팅으로 원두 퀄리티를 끌어올린 신사동 숨은 스페셜티 카페. 원두 생산지와 농장을 직접 방문해 소싱하는 스토리텔링이 인상적이다. 콜드브루 토닉과 버터크루아상 세트가 시그니처.',
+    badge: '로컬 로스터리'
+  },
+
+  /* ─── 망원·연남 ─────────────────────────── */
+  {
+    area: '망원·연남',
+    name: '망원동 카페 천국',
+    tags: ['동네카페', '브런치', '가성비'],
+    rating: '4.6',
+    price: '₩',
+    hours: '09:00–21:00',
+    address: '서울 마포구 망원로3길 9',
+    img: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 망원 로컬 감성이 그대로 담긴 동네 카페. 합리적인 가격에 양 많은 브런치 플레이트를 선보여 주민들의 단골 아지트로 자리잡았다. 주말 아침 자전거를 타고 한강 가기 전 들르는 코스로 완벽하다.',
+    badge: '망원 로컬'
+  },
+  {
+    area: '망원·연남',
+    name: '연남방앗간',
+    tags: ['전통', '라이스라떼', '특색있는'],
+    rating: '4.7',
+    price: '₩',
+    hours: '10:00–21:30',
+    address: '서울 마포구 연남로1길 34',
+    img: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 옛 방앗간을 개조해 흑임자·미숫가루·쑥 등 전통 재료를 활용한 음료를 선보이는 연남동 대표 카페. 쌀 라떼와 약과를 조합한 한국 전통 디저트 세트는 외국인에게도 입소문이 자자하다.',
+    badge: '전통 재료'
+  },
+  {
+    area: '망원·연남',
+    name: '통인커피',
+    tags: ['드립커피', '북카페', '조용한'],
+    rating: '4.5',
+    price: '₩',
+    hours: '11:00–22:00',
+    address: '서울 마포구 동교로 169',
+    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 연남동 주택가 골목의 조용한 북카페 겸 드립 커피 전문점. 천천히 내리는 드립커피를 책 한 권과 함께 즐기는 경험이 서울의 일상에서 탈출하게 해준다. 혼자 방문하는 여행자에게 특히 추천.',
+    badge: '조용한 쉼터'
+  },
+
+  /* ─── 연희동 ─────────────────────────── */
+  {
+    area: '연희동',
+    name: '연희점빵',
+    tags: ['베이커리', '빵집카페', '로컬감성'],
+    rating: '4.8',
+    price: '₩₩',
+    hours: '09:00–20:00',
+    address: '서울 서대문구 연희로11라길 12',
+    img: 'https://images.unsplash.com/photo-1549931319-a545dcf3bc7c?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 연희동 빵집 붐의 시초. 매일 아침 구워내는 식사빵과 크림이 풍부한 크루아상이 단골을 만든다. 조용하고 나무가 우거진 주택가 골목에서 여유를 즐길 수 있어 서울의 숨겨진 동네 감성을 느끼기 최적.',
+    badge: '연희 대표'
+  },
+  {
+    area: '연희동',
+    name: '오월의 종',
+    tags: ['수제청', '건강음료', '전통'],
+    rating: '4.6',
+    price: '₩₩',
+    hours: '11:00–21:00',
+    address: '서울 서대문구 연희로11가길 37',
+    img: 'https://images.unsplash.com/photo-1523592121529-f6dde35f079e?w=800&q=80',
+    reason: '<strong>추천 이유:</strong> 수제 제철 과일청을 활용한 음료 전문점. 딸기·유자·복분자 등 계절마다 바뀌는 메뉴가 건강하고 깊은 맛을 낸다. 설탕 대신 꿀을 사용하고 인공첨가물을 일절 넣지 않아 건강을 챙기는 분들께 완벽하다.',
+    badge: '건강한 맛'
+  },
+];
+
+/* ────────────────────────────────────────────── */
+/*  RENDER                                        */
+/* ────────────────────────────────────────────── */
+const AREAS = ['성수동','이태원','강남','홍대·합정','한남동','을지로','인사동·종로','압구정·신사','망원·연남','연희동'];
+const AREA_ICONS = {'성수동':'🏭','이태원':'🌍','강남':'💼','홍대·합정':'🎨','한남동':'🌿','을지로':'🏙','인사동·종로':'🏯','압구정·신사':'👗','망원·연남':'🛖','연희동':'🌳'};
+
+let currentArea = 'all';
+let searchQuery = '';
+
+function buildGrid() {
+  const grid = document.getElementById('mainGrid');
+  grid.innerHTML = '';
+
+  let count = 0;
+
+  AREAS.forEach(area => {
+    const filtered = CAFES.filter(c => {
+      const areaMatch = currentArea === 'all' || c.area === currentArea;
+      const q = searchQuery.toLowerCase();
+      const textMatch = !q || c.name.includes(q) || c.area.includes(q) || c.tags.some(t => t.includes(q)) || c.reason.includes(q);
+      return areaMatch && textMatch && c.area === area;
+    });
+
+    if (filtered.length === 0) return;
+    count += filtered.length;
+
+    const section = document.createElement('div');
+    section.className = 'area-section';
+    section.dataset.area = area;
+
+    section.innerHTML = `<div class="area-title">${AREA_ICONS[area]} ${area}</div>
+      <div class="card-grid">${filtered.map(cafeCard).join('')}</div>`;
+    grid.appendChild(section);
+  });
+
+  document.getElementById('countEl').textContent = count;
+}
+
+function cafeCard(c, i) {
+  const idx = CAFES.indexOf(c);
+  const stars = '★'.repeat(Math.floor(c.rating)) + (c.rating % 1 >= .5 ? '½' : '');
+  return `<div class="card" onclick="openModal(${idx})">
+    <img class="card-img" src="${c.img}" alt="${c.name}" loading="lazy" />
+    ${c.badge ? `<div class="card-badge">${c.badge}</div>` : ''}
+    <div class="card-fav">🤍</div>
+    <div class="card-body">
+      <div class="card-area">${AREA_ICONS[c.area]} ${c.area}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-tags">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="card-reason">${c.reason}</div>
+      <div class="card-meta">
+        <span>${c.price} &nbsp;·&nbsp; ${c.hours}</span>
+        <span class="card-rating">★ ${c.rating}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function filterArea(area, btn) {
+  currentArea = area;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildGrid();
+}
+
+function doSearch() {
+  searchQuery = document.getElementById('searchInput').value;
+  buildGrid();
+}
+
+/* ────────────────────────────────────────────── */
+/*  MODAL                                         */
+/* ────────────────────────────────────────────── */
+function openModal(idx) {
+  const c = CAFES[idx];
+  document.getElementById('modalImg').src = c.img;
+  document.getElementById('modalImg').alt = c.name;
+  document.getElementById('modalArea').textContent = `${AREA_ICONS[c.area]} ${c.area}`;
+  document.getElementById('modalName').textContent = c.name;
+  document.getElementById('modalTags').innerHTML = c.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('modalReason').innerHTML = c.reason;
+  document.getElementById('modalInfo').innerHTML =
+    `<span>영업시간</span> ${c.hours}<br>
+     <span>가격대</span> ${c.price}<br>
+     <span>주소</span> ${c.address}`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('open');
+  }
+}
+
+/* ── favorite toggle (visual only) ── */
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('card-fav')) {
+    e.stopPropagation();
+    e.target.textContent = e.target.textContent === '🤍' ? '❤️' : '🤍';
+  }
+});
+
+buildGrid();
+</script>
+</body>
+</html>
